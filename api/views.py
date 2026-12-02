@@ -4,8 +4,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
-
-from .serializers import RegisterSerializer, UserSerializer
+from .serializers import RegisterSerializer, UserSerializer,KostSerializer
+from .models import Kost
 
 
 # Test koneksi
@@ -43,3 +43,9 @@ def profile(request):
 def all_users(request):
     users = User.objects.all()
     return Response(UserSerializer(users, many=True).data)
+
+@api_view(['GET'])
+def list_kost(request):
+    kost = Kost.objects.all()           # ambil semua data dari DB
+    serializer = KostSerializer(kost, many=True)
+    return Response(serializer.data)    # kirim sebagai JSON

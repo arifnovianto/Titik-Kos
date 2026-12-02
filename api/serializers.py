@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
+from .models import Kost
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -32,3 +33,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_role(self, obj):
         return 'admin' if obj.is_staff else 'user'
+
+
+class KostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Kost
+        fields = '__all__'
