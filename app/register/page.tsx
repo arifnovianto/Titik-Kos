@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { apiFetch } from "../lib/api"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -12,9 +13,8 @@ export default function RegisterPage() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    const res = await fetch("http://localhost:8000/api/register/", {
+    const res = await apiFetch("/register/", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     })
     const data = await res.json()

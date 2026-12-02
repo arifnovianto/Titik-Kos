@@ -15,12 +15,12 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    const err = await login(username, password)
-    if (err) {
-      setError(err)
+    const result = await login(username, password)
+    if (result.error) {
+      setError(result.error)
       setLoading(false)
     } else {
-      router.push("/dashboard")
+      router.push(result.role === "admin" ? "/admin/dashboard" : "/user/dashboard")
     }
   }
 
