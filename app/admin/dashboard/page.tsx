@@ -1,8 +1,9 @@
 "use client"
 import { useEffect, useState } from "react"
 import RoleGuard from "../../components/RoleGuard"
-import Navbar from "../../components/Navbar"
+import AdminSidebar from "../../components/AdminSidebar"
 import { apiFetch } from "../../lib/api"
+import { useAuth } from "../../context/AuthContext"
 
 interface UserItem {
   id: number
@@ -12,6 +13,7 @@ interface UserItem {
 }
 
 export default function AdminDashboard() {
+  const { user } = useAuth()
   const [users, setUsers] = useState<UserItem[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -24,33 +26,71 @@ export default function AdminDashboard() {
       })
   }, [])
 
+  const totalAdmin = users.filter((u) => u.role === "admin").length
+  const totalUser = users.filter((u) => u.role === "user").length
+
   return (
     <RoleGuard allowedRole="admin">
-      <div className="min-h-screen bg-zinc-50">
-        <Navbar />
-        <main className="max-w-4xl mx-auto px-6 py-12 space-y-6">
-          <h1 className="text-2xl font-semibold">Dashboard Admin</h1>
-          <div className="bg-white rounded-xl shadow p-6">
-            <h2 className="font-medium mb-4">Semua User</h2>
+      <div className="flex min-h-screen bg-zinc-50">
+        <AdminSidebar />
+        <main className="flex-1 px-8 py-10 space-y-6">
+          {/* Welcome */}
+          <div className="bg-gradient-to-r from-zinc-900 to-zinc-700 rounded-2xl p-6 text-white">
+            <p className="text-zinc-400 text-sm mb-1">Panel Admin</p>
+            <h1 className="text-2xl font-bold">{user?.username} 🛡️</h1>
+            <p className="text-zinc-400 text-sm mt-1">Kelola semua pengguna dari sini</p>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { label: "Total Pengguna", value: users.length, icon: "👥" },
+              { label: "Total Admin", value: totalAdmin, icon: "🛡️" },
+              { label: "Total User", value: totalUser, icon: "👤" },
+            ].map((s) => (
+              <div key={s.label} className="bg-white rounded-2xl border border-zinc-100 p-5 flex items-center gap-4">
+                <span className="text-2xl">{s.icon}</span>
+                <div>
+                  <p className="text-2xl font-bold text-zinc-800">{loading ? "-" : s.value}</p>
+                  <p className="text-xs text-zinc-500">{s.label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* User Table */}
+          <div className="bg-white rounded-2xl border border-zinc-100 overflow-hidden">
+            <div className="px-6 py-4 border-b border-zinc-100">
+              <h2 className="font-semibold text-zinc-800">Daftar Pengguna</h2>
+            </div>
             {loading ? (
-              <p className="text-zinc-400">Loading...</p>
+              <div className="p-6 text-center text-zinc-400 text-sm">Memuat data...</div>
             ) : (
               <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-zinc-500 border-b">
-                    <th className="pb-2">Username</th>
-                    <th className="pb-2">Email</th>
-                    <th className="pb-2">Role</th>
+                <thead className="bg-zinc-50">
+                  <tr className="text-left text-zinc-500">
+                    <th className="px-6 py-3 font-medium">Username</th>
+                    <th className="px-6 py-3 font-medium">Email</th>
+                    <th className="px-6 py-3 font-medium">Role</th>
                   </tr>
                 </thead>
                 <tbody>
                   {users.map((u) => (
-                    <tr key={u.id} className="border-b last:border-0">
-                      <td className="py-2">{u.username}</td>
-                      <td className="py-2 text-zinc-500">{u.email || "-"}</td>
-                      <td className="py-2">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          u.role === "admin" ? "bg-black text-white" : "bg-zinc-100 text-zinc-600"
+                    <tr key={u.id} className="border-t border-zinc-50 hover:bg-zinc-50 transition">
+                      <td className="px-6 py-3 font-medium text-zinc-800">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-bold">
+                            {u.username[0].toUpperCase()}
+                          </div>
+                          {u.username}
+                        </div>
+                      </td>
+                      <td className="px-6 py-3 text-zinc-500">{u.email || "-"}</td>
+                      <td className="px-6 py-3">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                          u.role === "admin"
+                            ? "bg-blue-100 text-blue-700"
+                            : "bg-zinc-100 text-zinc-600"
                         }`}>
                           {u.role}
                         </span>
